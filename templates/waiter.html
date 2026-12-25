@@ -1,0 +1,59 @@
+{% extends 'base.html' %}{% from '_doodle.html' import doodle, coret %}
+{% block judul %}Pesanan{% endblock %}
+{% block isi %}
+<section id="meja">
+  <h1>Halo {{ akun.username }},<br><em>meja mana</em> yang dilayani?</h1>{{ coret() }}
+  <p>Pilih meja kosong untuk membuka pesanan. Meja merah masih terisi, ketuk untuk melihat pesanannya.</p>
+  <div class="meja">
+  {% for n in range(1, jumlah_meja + 1) %}
+    {% if n in meja_terisi %}
+      {% set p = aktif|selectattr('table_number','equalto',n)|first %}
+      <a href="{{ url_for('waiter_page', pesanan=p.id_order) }}#pesanan" class="{{ 'dipilih' if pesanan and pesanan.id_order == p.id_order else 'terisi' }}" aria-label="Meja {{ n }} terisi">{{ n }}</a>
+    {% else %}
+      <form method="post" action="{{ url_for('pesanan_baru') }}" data-tanya="Buka pesanan untuk meja {{ n }}?"><input type="hidden" name="nomor_meja" value="{{ n }}"><button aria-label="Meja {{ n }} kosong">{{ n }}</button></form>
+    {% endif %}
+  {% endfor %}
+  </div>
+</section>
+<div class="kerja">
+  <section id="menu">
+    <h2>Menu hari ini</h2>
+    <div class="saring">
+      <button type="button" class="tombol garis aktif" data-pilih="">Semua</button>
+      {% for k in daftar_kategori %}<button type="button" class="tombol garis" data-pilih="{{ k }}">{{ k }}</button>{% endfor %}
+      <input type="search" data-cari placeholder="Cari menu" aria-label="Cari menu">
+    </div>
+    <div class="kisi">
+    {% for m in menu %}
+      <article class="kartu" data-nama="{{ m.menu_name|lower }}" data-kategori="{{ m.category }}">
+        {{ doodle(m.category) }}<h3>{{ m.menu_name }}</h3>
+        <p class="sisa">{{ m.category }}, sisa {{ m.daily_stock }}</p><p class="harga">{{ m.price|rupiah }}</p>
+        {% if pesanan and not pesanan.lunas %}
+        <form method="post" action="{{ url_for('item_tambah', id_order=pesanan.id_order) }}"><input type="hidden" name="id_menu" value="{{ m.id_menu }}"><button {{ 'disabled' if not m.tersedia }}>{{ '+ Tambah' if m.tersedia else 'Habis' }}</button></form>
+        {% else %}<button disabled>{{ 'Pilih meja dulu' if m.tersedia else 'Habis' }}</button>{% endif %}
+      </article>
+    {% else %}<p>Belum ada menu. Minta admin menambahkannya.</p>{% endfor %}
+    </div>
+  </section>
+  <aside id="pesanan" class="papan gelap samping">
+    <h2>Catatan pesanan</h2>
+    {% if pesanan and not pesanan.lunas %}
+      <p>Meja <b>{{ pesanan.table_number }}</b></p>
+      {% for i in pesanan.items %}
+      <div class="baris" style="flex-wrap:wrap">
+        <span>{{ i.menu.menu_name }}</span><span>{{ i.subtotal|rupiah }}</span>
+        <div class="qty">
+          <form class="qty" method="post" action="{{ url_for('item_ubah', id_detail=i.id_detail) }}"><input type="hidden" name="id_order" value="{{ pesanan.id_order }}"><input type="number" name="jumlah_baru" min="1" value="{{ i.quantity }}" aria-label="Jumlah {{ i.menu.menu_name }}"><button class="garis">Ubah</button></form>
+          <form method="post" action="{{ url_for('item_hapus', id_detail=i.id_detail) }}" data-tanya="Batalkan {{ i.menu.menu_name }}?"><input type="hidden" name="id_order" value="{{ pesanan.id_order }}"><button class="bata">Batal</button></form>
+        </div>
+      </div>
+      {% else %}
+      <p class="pudar">Belum ada item. Tambahkan dari menu.</p>
+      <form method="post" action="{{ url_for('pesanan_tutup', id_order=pesanan.id_order) }}" data-tanya="Kosongkan meja ini?"><button class="bata lebar">Kosongkan meja</button></form>
+      {% endfor %}
+      <p class="total"><span>Total</span><span>{{ pesanan.total_amount|rupiah }}</span></p>
+      <p class="pudar">Pembayaran dilakukan di kasir.</p>
+    {% else %}<p class="pudar">Pilih meja di atas untuk mulai mencatat.</p>{% endif %}
+  </aside>
+</div>
+{% endblock %}

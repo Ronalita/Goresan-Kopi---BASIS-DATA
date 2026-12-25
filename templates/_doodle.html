@@ -1,0 +1,8 @@
+{% macro doodle(k) -%}
+<svg class="doodle" viewBox="0 0 100 100" fill="none" stroke="#f4efe0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if k == 'Food' %}<path d="M12 54h76q-6 32-38 32T12 54z" fill="#4f9d8a"/><path d="M20 54q4-24 30-24t30 24"/><circle cx="50" cy="40" r="9" fill="#c8854b"/><path d="M62 14L44 34M76 20L56 38"/>
+{%- elif k == 'Dessert' %}<path d="M16 50l52-20 18 18v30H16z" fill="#c8854b"/><path d="M16 50h70M16 64h70"/><circle cx="60" cy="24" r="8" fill="#e8765c"/><path d="M62 16q4-9 12-9"/>
+{%- else %}<path d="M22 42h48l-5 38q-19 9-38 0z" fill="#c8854b"/><path d="M70 50q18-3 14 11t-19 13"/><g class="uap"><path d="M34 31q-7-8 0-17M48 31q-7-8 0-17M61 31q-7-8 0-17"/></g>
+{%- endif %}</svg>
+{%- endmacro %}
+{% macro coret() -%}<svg class="coret" viewBox="0 0 230 18" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path d="M4 12Q60 2 116 9T226 6"/></svg>{%- endmacro %}

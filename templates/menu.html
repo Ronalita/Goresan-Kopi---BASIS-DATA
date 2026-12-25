@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% from '_doodle.html' import doodle, coret %}
+{% block judul %}Menu{% endblock %}
+{% block isi %}
+<h1>Atur <em>menu</em></h1>{{ coret() }}
+<section class="papan muncul" style="margin-bottom:28px"><h2>Tambah menu</h2>
+  <form class="formulir" method="post" action="{{ url_for('menu_tambah') }}">
+    <div><label for="n">Nama menu</label><input id="n" name="nama_menu" maxlength="100" required></div>
+    <div><label for="k">Kategori</label><select id="k" name="kategori">{% for k in daftar_kategori %}<option>{{ k }}</option>{% endfor %}</select></div>
+    <div><label for="h">Harga</label><input id="h" name="harga" type="number" min="0" required></div>
+    <div><label for="s">Stok awal</label><input id="s" name="stok" type="number" min="0" required></div>
+    <button>Simpan menu</button>
+  </form>
+</section>
+<div class="kisi">
+{% for m in daftar %}
+  <article class="kartu">{{ doodle(m.category) }}<h3>{{ m.menu_name }}</h3><p class="sisa">{{ m.category }}, sisa {{ m.daily_stock }}</p><p class="harga">{{ m.price|rupiah }}</p>
+    <form class="qty" method="post" action="{{ url_for('menu_stok', id_menu=m.id_menu) }}"><input type="number" name="jumlah" min="1" required aria-label="Tambahan stok {{ m.menu_name }}"><button style="width:auto;flex:1">Tambah stok</button></form>
+    <details><summary>Ubah data</summary>
+      <form method="post" action="{{ url_for('menu_ubah', id_menu=m.id_menu) }}">
+        <input name="nama_menu" value="{{ m.menu_name }}" maxlength="100" required aria-label="Nama menu">
+        <select name="kategori" aria-label="Kategori">{% for k in daftar_kategori %}<option {{ 'selected' if k == m.category }}>{{ k }}</option>{% endfor %}</select>
+        <input name="harga" type="number" min="0" step="0.01" value="{{ m.price }}" required aria-label="Harga"><button>Simpan</button>
+      </form></details>
+  </article>
+{% else %}<p>Belum ada menu.</p>{% endfor %}
+</div>
+{% endblock %}

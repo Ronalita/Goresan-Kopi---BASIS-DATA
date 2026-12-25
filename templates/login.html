@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% from '_doodle.html' import doodle, coret %}
+{% block judul %}Masuk{% endblock %}
+{% block isi %}
+<section class="papan masuk muncul">
+  {{ doodle('Beverage') }}
+  <h1 class="tengah">Goresan <em>Kopi</em></h1>
+  <p class="tengah pudar" style="margin-bottom:20px">Masuk dulu, baru kita seduh.</p>
+  <form method="post">
+    <div><label for="u">Username</label><input id="u" name="username" required autocomplete="username" autofocus></div>
+    <div><label for="p">Password</label><div class="sandi"><input id="p" name="password" type="password" required autocomplete="current-password"><button type="button" class="garis" data-intip>Lihat</button></div></div>
+    <button>Masuk</button>
+  </form>
+</section>
+{% endblock %}

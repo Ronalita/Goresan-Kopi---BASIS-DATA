@@ -1,0 +1,39 @@
+{% extends 'base.html' %}{% from '_doodle.html' import doodle, coret %}
+{% block judul %}Kasir{% endblock %}
+{% block isi %}
+<h1>Meja <em>kasir</em></h1>{{ coret() }}
+<div class="kerja" style="margin-top:20px">
+  <section id="tagihan">
+    <h2>Belum dibayar</h2>
+    <div class="kisi">
+    {% for p in aktif %}
+      <article class="kartu"><h3>Meja {{ p.table_number }}</h3><p class="sisa">Dilayani {{ p.waiters_name }}</p><p class="harga">{{ p.total_amount|rupiah }}</p>
+        <a class="tombol" href="{{ url_for('kasir_page', pesanan=p.id_order) }}#bayar">Buka tagihan</a></article>
+    {% else %}<p>Semua meja sudah lunas.</p>{% endfor %}
+    </div>
+  </section>
+  <aside id="bayar" class="papan gelap samping">
+    <h2>Pembayaran</h2>
+    {% if pesanan %}
+      <p>Meja <b>{{ pesanan.table_number }}</b></p>
+      {% for i in pesanan.items %}<div class="baris"><span>{{ i.quantity }} × {{ i.menu.menu_name }}</span><span>{{ i.subtotal|rupiah }}</span></div>{% endfor %}
+      <p class="total"><span>Total</span><span>{{ pesanan.total_amount|rupiah }}</span></p>
+      {% if pesanan.lunas %}
+        <p class="tengah"><span class="cap">Lunas</span></p>
+        {% if kembalian is not none %}<p class="total"><span>Kembali</span><span>{{ kembalian|rupiah }}</span></p>{% endif %}
+      {% elif pesanan.items %}
+        <form method="post" action="{{ url_for('pesanan_bayar', id_order=pesanan.id_order) }}">
+          <label for="uang">Uang diterima</label>
+          <input id="uang" name="uang_diterima" type="number" min="0" inputmode="numeric" required data-uang data-total="{{ pesanan.total_amount|int }}">
+          <div class="saring" style="margin:10px 0">
+            <button type="button" class="garis" data-isi="{{ pesanan.total_amount|int }}">Uang pas</button>
+            <button type="button" class="garis" data-isi="50000">50.000</button><button type="button" class="garis" data-isi="100000">100.000</button>
+          </div>
+          <p class="angka" style="font-size:30px" data-kembali aria-live="polite"></p>
+          <button class="lebar">Terima pembayaran</button>
+        </form>
+      {% else %}<p class="pudar">Pesanan ini belum punya item.</p>{% endif %}
+    {% else %}<p class="pudar">Pilih satu tagihan.</p>{% endif %}
+  </aside>
+</div>
+{% endblock %}

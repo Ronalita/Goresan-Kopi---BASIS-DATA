@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% from '_doodle.html' import doodle, coret %}
+{% block judul %}Ringkasan{% endblock %}
+{% block isi %}
+<h1>Kabar <em>kafe</em> sejauh ini</h1>{{ coret() }}
+<div class="statistik">
+  <article class="kartu"><p>Total pendapatan</p><p class="angka" data-hitung="{{ r.total_pendapatan|int }}" data-awalan="Rp ">{{ r.total_pendapatan|rupiah }}</p></article>
+  <article class="kartu"><p>Pesanan lunas</p><p class="angka" data-hitung="{{ r.jumlah_lunas }}">{{ r.jumlah_lunas }}</p></article>
+  <article class="kartu"><p>Meja terisi</p><p class="angka" data-hitung="{{ r.pesanan_aktif|length }}">{{ r.pesanan_aktif|length }}</p></article>
+</div>
+<div class="dua">
+  <section class="papan muncul"><h2>Menu terlaris</h2>
+    {% for m in r.menu_terlaris %}<div style="margin-bottom:14px"><div class="baris" style="border:0;padding:4px 0"><span>{{ m.menu_name }}</span><span>{{ m.total_sold }} terjual</span></div><div class="batang" style="width:{{ (m.total_sold / r.menu_terlaris[0].total_sold * 100)|round|int }}%"></div></div>
+    {% else %}<p class="pudar">Belum ada penjualan.</p>{% endfor %}
+  </section>
+  <section class="papan muncul"><h2>Stok menipis</h2>
+    {% for m in r.stok_menipis %}<div class="baris"><span>{{ m.menu_name }}</span><span class="harga">sisa {{ m.daily_stock }}</span></div>
+    {% else %}<p class="pudar">Semua stok aman.</p>{% endfor %}
+  </section>
+</div>
+<section class="papan muncul"><h2>Rekap kasir</h2><div class="gulir"><table><tr><th>Kasir</th><th>Pesanan lunas</th><th>Pendapatan</th></tr>
+{% for k in r.rekap_kasir %}<tr><td>{{ k.cashier_name }}</td><td>{{ k.paid_orders }}</td><td>{{ k.total_revenue|rupiah }}</td></tr>{% endfor %}</table></div></section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% from '_doodle.html' import doodle, coret %}
+{% block judul %}Pegawai{% endblock %}
+{% block isi %}
+<h1>Tim <em>kafe</em></h1>{{ coret() }}
+<section class="papan muncul" style="margin-bottom:28px"><h2>Tambah pegawai</h2>
+  <form class="formulir" method="post" action="{{ url_for('pegawai_tambah') }}">
+    <div><label for="r">Peran</label><select id="r" name="peran"><option value="waiter">Waiter</option><option value="cashier">Cashier</option></select></div>
+    <div><label for="n">Nama</label><input id="n" name="nama" maxlength="100" required></div>
+    <div><label for="t1">Telepon utama</label><input id="t1" name="telp1" type="tel" required></div>
+    <div><label for="t2">Telepon kedua (opsional)</label><input id="t2" name="telp2" type="tel"></div>
+    <div><label for="u">Username</label><input id="u" name="username" maxlength="50" required autocomplete="off"></div>
+    <div><label for="p">Password</label><div class="sandi"><input id="p" name="password" type="password" required autocomplete="new-password"><button type="button" class="garis" data-intip>Lihat</button></div></div>
+    <button>Simpan pegawai</button>
+  </form>
+</section>
+{% for judul, peran, daftar, kolom, nama_kolom in [('Waiter','waiter',waiters,'id_waiter','waiters_name'),('Cashier','cashier',cashiers,'id_cashier','cashier_name')] %}
+<section class="papan muncul" style="margin-bottom:28px"><h2>{{ judul }}</h2><div class="gulir" data-lenis-prevent-horizontal><table><tr><th>Nama</th><th>Telepon</th><th>Username</th><th>Status</th><th>Ganti password</th></tr>
+{% for o in daftar %}
+  {% set a = akun_pegawai|selectattr(kolom,'equalto',o[kolom])|first %}
+  <tr><td>{{ o[nama_kolom] }}</td><td>{{ o.phone_numbers|join(', ') or '-' }}</td><td>{{ a.username if a else 'belum ada akun' }}</td>
+  <td><form method="post" action="{{ url_for('pegawai_status', peran=peran, id_pegawai=o[kolom]) }}" data-tanya="Ubah status {{ o[nama_kolom] }}?"><button class="{{ 'garis' if o.aktif else 'bata' }}">{{ 'Aktif' if o.aktif else 'Nonaktif' }}</button></form></td>
+  <td>{% if a %}<form class="sandi" method="post" action="{{ url_for('akun_sandi', id_user=a.id_user) }}"><input name="password" type="password" required aria-label="Password baru {{ a.username }}" autocomplete="new-password"><button>Ganti</button></form>{% else %}-{% endif %}</td></tr>
+{% else %}<tr><td colspan="5">Belum ada {{ judul|lower }}.</td></tr>{% endfor %}</table></div></section>
+{% endfor %}
+{% endblock %}

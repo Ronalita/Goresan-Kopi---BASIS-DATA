@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% from '_doodle.html' import doodle, coret %}
+{% block judul %}Pesanan{% endblock %}
+{% block isi %}
+<h1>Riwayat <em>pesanan</em></h1>{{ coret() }}
+<div class="saring">{% for nilai, nama in [(None,'Semua'),('Unpaid','Belum lunas'),('Paid','Lunas')] %}
+<a class="tombol garis {{ 'aktif' if status == nilai }}" href="{{ url_for('admin_pesanan', status=nilai) }}">{{ nama }}</a>{% endfor %}</div>
+<section class="papan"><div class="gulir"><table><tr><th>No</th><th>Waktu</th><th>Meja</th><th>Item</th><th>Waiter</th><th>Kasir</th><th>Total</th><th>Status</th></tr>
+{% for p in daftar %}<tr><td>{{ p.id_order }}</td><td>{{ p.order_date.strftime('%d-%m-%Y %H:%M') }}</td><td>{{ p.table_number }}</td>
+<td>{% for i in p.items %}{{ i.quantity }} × {{ i.menu.menu_name }}<br>{% endfor %}</td><td>{{ p.waiters_name }}</td><td>{{ p.cashier_name or '-' }}</td><td>{{ p.total_amount|rupiah }}</td><td>{{ 'Lunas' if p.lunas else 'Belum lunas' }}</td></tr>
+{% else %}<tr><td colspan="8">Belum ada pesanan.</td></tr>{% endfor %}</table></div></section>
+{% endblock %}

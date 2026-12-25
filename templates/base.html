@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block judul %}Goresan Kopi{% endblock %} · Goresan Kopi</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/lenis.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if akun %}
+<header>
+  <a class="logo" href="{{ url_for('login') }}">Goresan Kopi</a>
+  <nav aria-label="Menu utama">
+  {% if akun.role == 'Admin' %}
+    {% for ep, nama in [('admin_dashboard','Ringkasan'),('admin_pesanan','Pesanan'),('admin_menu','Menu'),('admin_pegawai','Pegawai')] %}
+    <a href="{{ url_for(ep) }}" class="{{ 'aktif' if request.endpoint == ep }}">{{ nama }}</a>{% endfor %}
+  {% elif akun.role == 'Waiter' %}
+    <a href="#meja">Meja</a><a href="#menu">Menu</a><a href="#pesanan">Pesanan</a>
+  {% else %}
+    <a href="#tagihan">Tagihan</a><a href="#bayar">Pembayaran</a>
+  {% endif %}
+  </nav>
+  <div class="akun"><span>{{ akun.username }} ({{ akun.role }})</span>
+    <form method="post" action="{{ url_for('logout') }}"><button class="bata">Keluar</button></form></div>
+</header>
+{% endif %}
+<main>{% block isi %}{% endblock %}</main>
+<div class="pesan" role="status">{% for jenis, teks in get_flashed_messages(with_categories=true) %}<p class="{{ jenis }}">{{ teks }}</p>{% endfor %}</div>
+{% for f in ['gsap.min.js','ScrollTrigger.min.js','lenis.min.js','motion.js'] %}<script src="{{ url_for('static', filename='vendor/' ~ f) }}"></script>
+{% endfor %}<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
